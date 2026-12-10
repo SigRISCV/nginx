@@ -8,6 +8,8 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(grp_hk, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(grp_kv, ngx_keyval_t)
 
 
 typedef struct {
@@ -4597,12 +4599,14 @@ ngx_http_grpc_init_headers(ngx_conf_t *cf, ngx_http_grpc_loc_conf_t *conf,
     {
         return NGX_ERROR;
     }
+    headers_names.copy_fn = ngx_array_copy_grp_hk;
 
     if (ngx_array_init(&headers_merged, cf->temp_pool, 4, sizeof(ngx_keyval_t))
         != NGX_OK)
     {
         return NGX_ERROR;
     }
+    headers_merged.copy_fn = ngx_array_copy_grp_kv;
 
     headers->lengths = ngx_array_create(cf->pool, 64, 1);
     if (headers->lengths == NULL) {

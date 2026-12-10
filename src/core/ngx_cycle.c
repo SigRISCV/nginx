@@ -8,6 +8,9 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_event.h>
+NGX_DEFINE_ARRAY_COPY(cyc_str, ngx_str_t)
+NGX_DEFINE_ARRAY_COPY(cyc_ls, ngx_listening_t)
+NGX_DEFINE_ARRAY_COPY(cyc_path, ngx_path_t *)
 
 
 static void ngx_destroy_cycle_pools(ngx_conf_t *conf);
@@ -256,6 +259,7 @@ ngx_init_cycle(ngx_cycle_t *old_cycle)
         ngx_destroy_pool(pool);
         return NULL;
     }
+    conf.args->copy_fn = ngx_array_copy_cyc_str;
 
     conf.temp_pool = ngx_create_pool(NGX_CYCLE_POOL_SIZE, log);
     if (conf.temp_pool == NULL) {

@@ -8,6 +8,8 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(prx_hk, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(prx_kv, ngx_keyval_t)
 
 
 #define  NGX_HTTP_PROXY_COOKIE_SECURE           0x0001
@@ -3967,12 +3969,14 @@ ngx_http_proxy_init_headers(ngx_conf_t *cf, ngx_http_proxy_loc_conf_t *conf,
     {
         return NGX_ERROR;
     }
+    headers_names.copy_fn = ngx_array_copy_prx_hk;
 
     if (ngx_array_init(&headers_merged, cf->temp_pool, 4, sizeof(ngx_keyval_t))
         != NGX_OK)
     {
         return NGX_ERROR;
     }
+    headers_merged.copy_fn = ngx_array_copy_prx_kv;
 
     headers->lengths = ngx_array_create(cf->pool, 64, 1);
     if (headers->lengths == NULL) {

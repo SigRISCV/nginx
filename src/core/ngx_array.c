@@ -78,7 +78,7 @@ ngx_array_push(ngx_array_t *a)
                 return NULL;
             }
 
-            ngx_memcpy(new, a->elts, size);
+            if (a->copy_fn) { a->copy_fn(new, a->elts, a->nelts); } else { ngx_memcpy(new, a->elts, size); }
             a->elts = new;
             a->nalloc *= 2;
         }
@@ -128,7 +128,7 @@ ngx_array_push_n(ngx_array_t *a, ngx_uint_t n)
                 return NULL;
             }
 
-            ngx_memcpy(new, a->elts, a->nelts * a->size);
+            if (a->copy_fn) { a->copy_fn(new, a->elts, a->nelts); } else { ngx_memcpy(new, a->elts, a->nelts * a->size); }
             a->elts = new;
             a->nalloc = nalloc;
         }

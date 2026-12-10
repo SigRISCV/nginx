@@ -8,6 +8,9 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(core_hk, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(core_srv, ngx_http_core_srv_conf_t *)
+NGX_DEFINE_ARRAY_COPY(core_sname, ngx_http_server_name_t)
 
 
 typedef struct {
@@ -3283,6 +3286,7 @@ ngx_http_core_types(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
         if (clcf->types == NULL) {
             return NGX_CONF_ERROR;
         }
+        clcf->types->copy_fn = ngx_array_copy_core_hk;
     }
 
     save = *cf;
@@ -3736,6 +3740,7 @@ ngx_http_core_merge_loc_conf(ngx_conf_t *cf, void *parent, void *child)
         if (conf->types == NULL) {
             return NGX_CONF_ERROR;
         }
+        conf->types->copy_fn = ngx_array_copy_core_hk;
 
         for (i = 0; ngx_http_core_default_types[i].key.len; i++) {
             type = ngx_array_push(conf->types);

@@ -8,6 +8,8 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(up_hk, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(up_param, ngx_http_upstream_param_t)
 
 
 #if (NGX_HTTP_CACHE)
@@ -6599,6 +6601,7 @@ ngx_http_upstream_param_set_slot(ngx_conf_t *cf, ngx_command_t *cmd,
         if (*a == NULL) {
             return NGX_CONF_ERROR;
         }
+        (*a)->copy_fn = ngx_array_copy_up_param;
     }
 
     param = ngx_array_push(*a);
@@ -6663,6 +6666,7 @@ ngx_http_upstream_hide_headers_hash(ngx_conf_t *cf,
     {
         return NGX_ERROR;
     }
+    hide_headers.copy_fn = ngx_array_copy_up_hk;
 
     for (h = default_hide_headers; h->len; h++) {
         hk = ngx_array_push(&hide_headers);
@@ -6803,6 +6807,7 @@ ngx_http_upstream_init_main_conf(ngx_conf_t *cf, void *conf)
     {
         return NGX_CONF_ERROR;
     }
+    headers_in.copy_fn = ngx_array_copy_up_hk;
 
     for (header = ngx_http_upstream_headers_in; header->name.len; header++) {
         hk = ngx_array_push(&headers_in);

@@ -18,10 +18,14 @@ ngx_spacer='
 # __FreeBSD_version is used for the testing of the build environment.
 # sysctl kern.osreldate is used for the testing of the kernel capabilities.
 
-version=`grep "#define __FreeBSD_version" /usr/include/osreldate.h \
+version=`grep "#define __FreeBSD_version" ${SIGRISCV_SYSROOT:-}/usr/include/osreldate.h \
          | sed -e 's/^.* \(.*\)$/\1/'`
 
-osreldate=`/sbin/sysctl -n kern.osreldate`
+if [ "$SIGRISCV_CROSS" = yes ]; then
+    osreldate=$version
+else
+    osreldate=`/sbin/sysctl -n kern.osreldate`
+fi
 
 
 # setproctitle() in libutil

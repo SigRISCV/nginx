@@ -8,6 +8,7 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(http_var, ngx_http_variable_t)
 #include <nginx.h>
 
 
@@ -569,6 +570,7 @@ ngx_http_get_variable_index(ngx_conf_t *cf, ngx_str_t *name)
         {
             return NGX_ERROR;
         }
+        cmcf->variables.copy_fn = ngx_array_copy_http_var;
 
     } else {
         for (i = 0; i < cmcf->variables.nelts; i++) {
@@ -2712,6 +2714,7 @@ ngx_http_variables_add_core_vars(ngx_conf_t *cf)
     {
         return NGX_ERROR;
     }
+    cmcf->prefix_variables.copy_fn = ngx_array_copy_http_var;
 
     for (cv = ngx_http_core_variables; cv->name.len; cv++) {
         v = ngx_http_add_variable(cf, &cv->name, cv->flags);

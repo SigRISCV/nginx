@@ -494,6 +494,22 @@ ngx_kqueue_notify(ngx_event_handler_pt handler)
 #endif
 
 
+static ngx_inline ngx_event_t *
+ngx_kqueue_recover_event(ngx_cycle_t *cycle, uintptr_t raw)
+{
+    uintptr_t base, n = cycle->connection_n;
+    base = (uintptr_t) cycle->read_events;
+    if (raw >= base && raw < base + n * sizeof(ngx_event_t)) {
+        return cycle->read_events + (raw - base) / sizeof(ngx_event_t);
+    }
+    base = (uintptr_t) cycle->write_events;
+    if (raw >= base && raw < base + n * sizeof(ngx_event_t)) {
+        return cycle->write_events + (raw - base) / sizeof(ngx_event_t);
+    }
+    return (ngx_event_t *) raw;
+}
+
+
 static ngx_int_t
 ngx_kqueue_process_events(ngx_cycle_t *cycle, ngx_msec_t timer,
     ngx_uint_t flags)
@@ -601,7 +617,7 @@ ngx_kqueue_process_events(ngx_cycle_t *cycle, ngx_msec_t timer,
         case EVFILT_WRITE:
 
             instance = (uintptr_t) ev & 1;
-            ev = (ngx_event_t *) ((uintptr_t) ev & (uintptr_t) ~1);
+            ev = ngx_kqueue_recover_event(cycle, (uintptr_t) ev & (uintptr_t) ~1);
 
             if (ev->closed || ev->instance != instance) {
 

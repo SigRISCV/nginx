@@ -19,6 +19,7 @@ typedef struct {
     size_t       size;
     ngx_uint_t   nalloc;
     ngx_pool_t  *pool;
+    void       (*copy_fn)(void *, const void *, ngx_uint_t);
 } ngx_array_t;
 
 
@@ -40,6 +41,7 @@ ngx_array_init(ngx_array_t *array, ngx_pool_t *pool, ngx_uint_t n, size_t size)
     array->size = size;
     array->nalloc = n;
     array->pool = pool;
+    array->copy_fn = NULL;
 
     array->elts = ngx_palloc(pool, n * size);
     if (array->elts == NULL) {
@@ -51,3 +53,10 @@ ngx_array_init(ngx_array_t *array, ngx_pool_t *pool, ngx_uint_t n, size_t size)
 
 
 #endif /* _NGX_ARRAY_H_INCLUDED_ */
+
+#define NGX_DEFINE_ARRAY_COPY(name, T)                                        \
+static void ngx_array_copy_##name(void *dst, const void *src, ngx_uint_t n) { \
+    T *d = (T *) dst;                                                         \
+    const T *s = (const T *) src;                                             \
+    for (ngx_uint_t i = 0; i < n; i++) { d[i] = s[i]; }                       \
+}

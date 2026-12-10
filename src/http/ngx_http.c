@@ -8,6 +8,11 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(http_hk, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(http_hdl, ngx_http_handler_pt)
+NGX_DEFINE_ARRAY_COPY(http_port, ngx_http_conf_port_t)
+NGX_DEFINE_ARRAY_COPY(http_addr, ngx_http_conf_addr_t)
+NGX_DEFINE_ARRAY_COPY(http_srv, ngx_http_core_srv_conf_t *)
 
 
 static char *ngx_http_block(ngx_conf_t *cf, ngx_command_t *cmd, void *conf);
@@ -355,6 +360,7 @@ ngx_http_init_phases(ngx_conf_t *cf, ngx_http_core_main_conf_t *cmcf)
     {
         return NGX_ERROR;
     }
+    cmcf->phases[NGX_HTTP_POST_READ_PHASE].handlers.copy_fn = ngx_array_copy_http_hdl;
 
     if (ngx_array_init(&cmcf->phases[NGX_HTTP_SERVER_REWRITE_PHASE].handlers,
                        cf->pool, 1, sizeof(ngx_http_handler_pt))
@@ -362,6 +368,7 @@ ngx_http_init_phases(ngx_conf_t *cf, ngx_http_core_main_conf_t *cmcf)
     {
         return NGX_ERROR;
     }
+    cmcf->phases[NGX_HTTP_SERVER_REWRITE_PHASE].handlers.copy_fn = ngx_array_copy_http_hdl;
 
     if (ngx_array_init(&cmcf->phases[NGX_HTTP_REWRITE_PHASE].handlers,
                        cf->pool, 1, sizeof(ngx_http_handler_pt))
@@ -369,6 +376,7 @@ ngx_http_init_phases(ngx_conf_t *cf, ngx_http_core_main_conf_t *cmcf)
     {
         return NGX_ERROR;
     }
+    cmcf->phases[NGX_HTTP_REWRITE_PHASE].handlers.copy_fn = ngx_array_copy_http_hdl;
 
     if (ngx_array_init(&cmcf->phases[NGX_HTTP_PREACCESS_PHASE].handlers,
                        cf->pool, 1, sizeof(ngx_http_handler_pt))
@@ -376,6 +384,7 @@ ngx_http_init_phases(ngx_conf_t *cf, ngx_http_core_main_conf_t *cmcf)
     {
         return NGX_ERROR;
     }
+    cmcf->phases[NGX_HTTP_PREACCESS_PHASE].handlers.copy_fn = ngx_array_copy_http_hdl;
 
     if (ngx_array_init(&cmcf->phases[NGX_HTTP_ACCESS_PHASE].handlers,
                        cf->pool, 2, sizeof(ngx_http_handler_pt))
@@ -404,6 +413,7 @@ ngx_http_init_phases(ngx_conf_t *cf, ngx_http_core_main_conf_t *cmcf)
     {
         return NGX_ERROR;
     }
+    cmcf->phases[NGX_HTTP_LOG_PHASE].handlers.copy_fn = ngx_array_copy_http_hdl;
 
     return NGX_OK;
 }
@@ -422,6 +432,7 @@ ngx_http_init_headers_in_hash(ngx_conf_t *cf, ngx_http_core_main_conf_t *cmcf)
     {
         return NGX_ERROR;
     }
+    headers_in.copy_fn = ngx_array_copy_http_hk;
 
     for (header = ngx_http_headers_in; header->name.len; header++) {
         hk = ngx_array_push(&headers_in);
@@ -1192,6 +1203,7 @@ ngx_http_add_listen(ngx_conf_t *cf, ngx_http_core_srv_conf_t *cscf,
         if (cmcf->ports == NULL) {
             return NGX_ERROR;
         }
+        cmcf->ports->copy_fn = ngx_array_copy_http_port;
     }
 
     sa = lsopt->sockaddr;
@@ -1406,6 +1418,7 @@ ngx_http_add_address(ngx_conf_t *cf, ngx_http_core_srv_conf_t *cscf,
         {
             return NGX_ERROR;
         }
+        port->addrs.copy_fn = ngx_array_copy_http_addr;
     }
 
 #if (NGX_HTTP_V2 && NGX_HTTP_SSL                                              \
@@ -1460,6 +1473,7 @@ ngx_http_add_server(ngx_conf_t *cf, ngx_http_core_srv_conf_t *cscf,
         {
             return NGX_ERROR;
         }
+        addr->servers.copy_fn = ngx_array_copy_http_srv;
 
     } else {
         server = addr->servers.elts;
@@ -2049,6 +2063,7 @@ ngx_http_types_slot(ngx_conf_t *cf, ngx_command_t *cmd, void *conf)
         if (*types == NULL) {
             return NGX_CONF_ERROR;
         }
+        (*types)->copy_fn = ngx_array_copy_http_hk;
 
         if (default_type) {
             type = ngx_array_push(*types);
@@ -2178,6 +2193,7 @@ ngx_http_set_default_types(ngx_conf_t *cf, ngx_array_t **types,
     if (*types == NULL) {
         return NGX_ERROR;
     }
+    (*types)->copy_fn = ngx_array_copy_http_hk;
 
     while (default_type->len) {
 

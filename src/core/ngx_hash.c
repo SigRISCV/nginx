@@ -7,6 +7,8 @@
 
 #include <ngx_config.h>
 #include <ngx_core.h>
+NGX_DEFINE_ARRAY_COPY(hash_key, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(str, ngx_str_t)
 
 
 void *
@@ -503,6 +505,7 @@ ngx_hash_wildcard_init(ngx_hash_init_t *hinit, ngx_hash_key_t *names,
     {
         return NGX_ERROR;
     }
+    curr_names.copy_fn = ngx_array_copy_hash_key;
 
     if (ngx_array_init(&next_names, hinit->temp_pool, nelts,
                        sizeof(ngx_hash_key_t))
@@ -510,6 +513,7 @@ ngx_hash_wildcard_init(ngx_hash_init_t *hinit, ngx_hash_key_t *names,
     {
         return NGX_ERROR;
     }
+    next_names.copy_fn = ngx_array_copy_hash_key;
 
     for (n = 0; n < nelts; n = i) {
 
@@ -698,6 +702,7 @@ ngx_hash_keys_array_init(ngx_hash_keys_arrays_t *ha, ngx_uint_t type)
     {
         return NGX_ERROR;
     }
+    ha->keys.copy_fn = ngx_array_copy_hash_key;
 
     if (ngx_array_init(&ha->dns_wc_head, ha->temp_pool, asize,
                        sizeof(ngx_hash_key_t))
@@ -705,6 +710,7 @@ ngx_hash_keys_array_init(ngx_hash_keys_arrays_t *ha, ngx_uint_t type)
     {
         return NGX_ERROR;
     }
+    ha->dns_wc_head.copy_fn = ngx_array_copy_hash_key;
 
     if (ngx_array_init(&ha->dns_wc_tail, ha->temp_pool, asize,
                        sizeof(ngx_hash_key_t))
@@ -712,6 +718,7 @@ ngx_hash_keys_array_init(ngx_hash_keys_arrays_t *ha, ngx_uint_t type)
     {
         return NGX_ERROR;
     }
+    ha->dns_wc_tail.copy_fn = ngx_array_copy_hash_key;
 
     ha->keys_hash = ngx_pcalloc(ha->temp_pool, sizeof(ngx_array_t) * ha->hsize);
     if (ha->keys_hash == NULL) {
@@ -832,6 +839,7 @@ ngx_hash_add_key(ngx_hash_keys_arrays_t *ha, ngx_str_t *key, void *value,
         {
             return NGX_ERROR;
         }
+        ha->keys_hash[k].copy_fn = ngx_array_copy_str;
     }
 
     name = ngx_array_push(&ha->keys_hash[k]);
@@ -887,6 +895,7 @@ wildcard:
             {
                 return NGX_ERROR;
             }
+            ha->keys_hash[k].copy_fn = ngx_array_copy_str;
         }
 
         name = ngx_array_push(&ha->keys_hash[k]);
@@ -981,6 +990,7 @@ wildcard:
         {
             return NGX_ERROR;
         }
+        keys->copy_fn = ngx_array_copy_str;
     }
 
     name = ngx_array_push(keys);

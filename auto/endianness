@@ -31,6 +31,18 @@ ngx_test="$CC $CC_TEST_FLAGS $CC_AUX_FLAGS \
 
 eval "$ngx_test >> $NGX_AUTOCONF_ERR 2>&1"
 
+if [ "$SIGRISCV_CROSS" = yes ]; then
+    echo '_Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "little endian required");' >> $NGX_AUTOTEST.c
+    if ! $CC $CC_TEST_FLAGS $CC_AUX_FLAGS -c $NGX_AUTOTEST.c -o $NGX_AUTOTEST.o >> $NGX_AUTOCONF_ERR 2>&1; then
+        echo "unsupported target byte order"
+        exit 1
+    fi
+    echo " little endian (compile-time verified)"
+    have=NGX_HAVE_LITTLE_ENDIAN . auto/have
+    rm -rf $NGX_AUTOTEST*
+    return
+fi
+
 if [ -x $NGX_AUTOTEST ]; then
     if $NGX_AUTOTEST >/dev/null 2>&1; then
         echo " little endian"

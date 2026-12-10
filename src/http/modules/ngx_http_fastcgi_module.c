@@ -8,6 +8,8 @@
 #include <ngx_config.h>
 #include <ngx_core.h>
 #include <ngx_http.h>
+NGX_DEFINE_ARRAY_COPY(fcgi_hk, ngx_hash_key_t)
+NGX_DEFINE_ARRAY_COPY(fcgi_param, ngx_http_upstream_param_t)
 
 
 typedef struct {
@@ -3351,6 +3353,7 @@ ngx_http_fastcgi_init_params(ngx_conf_t *cf, ngx_http_fastcgi_loc_conf_t *conf,
     {
         return NGX_ERROR;
     }
+    headers_names.copy_fn = ngx_array_copy_fcgi_hk;
 
     if (conf->params_source) {
         src = conf->params_source->elts;
@@ -3368,6 +3371,7 @@ ngx_http_fastcgi_init_params(ngx_conf_t *cf, ngx_http_fastcgi_loc_conf_t *conf,
         {
             return NGX_ERROR;
         }
+        params_merged.copy_fn = ngx_array_copy_fcgi_param;
 
         for (i = 0; i < nsrc; i++) {
 
