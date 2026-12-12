@@ -1913,13 +1913,13 @@ ngx_http_add_addrs(ngx_conf_t *cf, ngx_http_port_t *hport,
     struct sockaddr_in        *sin;
     ngx_http_virtual_names_t  *vn;
 
-    hport->addrs = ngx_pcalloc(cf->pool,
-                               hport->naddrs * sizeof(ngx_http_in_addr_t));
-    if (hport->addrs == NULL) {
+    addrs = ngx_pcalloc(cf->pool,
+                        hport->naddrs * sizeof(ngx_http_in_addr_t));
+    if (addrs == NULL) {
         return NGX_ERROR;
     }
 
-    addrs = hport->addrs;
+    hport->addrs = addrs;
 
     for (i = 0; i < hport->naddrs; i++) {
 
@@ -1981,13 +1981,13 @@ ngx_http_add_addrs6(ngx_conf_t *cf, ngx_http_port_t *hport,
     struct sockaddr_in6       *sin6;
     ngx_http_virtual_names_t  *vn;
 
-    hport->addrs = ngx_pcalloc(cf->pool,
-                               hport->naddrs * sizeof(ngx_http_in6_addr_t));
-    if (hport->addrs == NULL) {
+    addrs6 = ngx_pcalloc(cf->pool,
+                         hport->naddrs * sizeof(ngx_http_in6_addr_t));
+    if (addrs6 == NULL) {
         return NGX_ERROR;
     }
 
-    addrs6 = hport->addrs;
+    hport->addrs = addrs6;
 
     for (i = 0; i < hport->naddrs; i++) {
 

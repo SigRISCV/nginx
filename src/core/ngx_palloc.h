@@ -78,7 +78,11 @@ void ngx_reset_pool(ngx_pool_t *pool);
 
 void *ngx_palloc(ngx_pool_t *pool, size_t size);
 void *ngx_pnalloc(ngx_pool_t *pool, size_t size);
+#ifdef __CRYPDOM__
+void *ngx_pcalloc(ngx_pool_t *pool, size_t size) __attribute__((annotate("crypdom_zero_alloc:1")));
+#else
 void *ngx_pcalloc(ngx_pool_t *pool, size_t size);
+#endif
 void *ngx_pmemalign(ngx_pool_t *pool, size_t size, size_t alignment);
 ngx_int_t ngx_pfree(ngx_pool_t *pool, void *p);
 

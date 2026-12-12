@@ -14,7 +14,11 @@
 
 
 void *ngx_alloc(size_t size, ngx_log_t *log);
+#ifdef __CRYPDOM__
+void *ngx_calloc(size_t size, ngx_log_t *log) __attribute__((annotate("crypdom_zero_alloc:0")));
+#else
 void *ngx_calloc(size_t size, ngx_log_t *log);
+#endif
 
 #define ngx_free          free
 
